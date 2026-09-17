@@ -156,3 +156,192 @@ with open(sam_file, "r") as file:
 
 print("Mapped reads with MAPQ < 20:", low_mapq_count)
 print("Unmapped reads:", unmapped_count)
+VCF SECTION
+VCF ANALYSIS
+
+1. VCF Version
+
+The file uses VCF version 4.2.
+
+Header line:
+##fileformat=VCFv4.2
+
+
+2. Reference Genome
+
+The reference genome used is hg38 (GRCh38).
+
+Three lines of evidence are:
+
+1. The GATK HaplotypeCaller command specifies:
+   --reference /home/cesar/TEST/hg38.fa
+
+2. The chr1 contig length is 248,956,422 bp, which corresponds to
+   chromosome 1 in hg38/GRCh38.
+
+3. The VCF contains GRCh38-style alternate/random contigs, such as:
+   chr11_KI270721v1_random
+
+
+3. Contigs
+
+Total number of ##contig lines: 455
+
+Primary chromosomes: 25
+_random contigs: 42
+chrUn contigs: 127
+_alt contigs: 261
+
+Check:
+25 + 42 + 127 + 261 = 455
+
+Total length of all contigs:
+3,209,286,105 bp
+
+
+4. Processing History
+
+The VCF header shows that GATK was used for variant calling and
+subsequent processing.
+
+Step 1: HaplotypeCaller
+Tool: GATK HaplotypeCaller
+Version: 4.3.0.0
+Date: March 9, 2023 at 11:39:13 PM PST
+Input BAM: son_sorted_bqsr_dedup_reads.bam
+Output VCF: raw_variants.vcf
+Reference: /home/cesar/TEST/hg38.fa
+
+The input BAM filename suggests that the sequencing reads had already
+been sorted, undergone base quality score recalibration (BQSR), and
+deduplication before variant calling.
+
+Step 2: SelectVariants
+Tool: GATK SelectVariants
+Version: 4.3.0.0
+Date: February 4, 2025 at 5:27:15 PM PST
+Input: son_raw_variants.vcf
+Output: son_raw_snos.vcf
+Purpose: Select SNP variants from the raw variant file.
+
+Step 3: VariantFiltration
+Tool: GATK VariantFiltration
+Version: 4.3.0.0
+Date: February 4, 2025 at 5:30:19 PM PST
+Input: son_raw_snos.vcf
+Output: son_filtered_snps.vcf
+
+Therefore, son_raw_snos.vcf is the intermediate SNP VCF and
+son_filtered_snps.vcf is the filtered output VCF.
+
+5. Samples
+
+Number of samples: 1
+Sample name: SON
+
+The #CHROM header line ends with the single sample column SON.
+
+
+6. INFO and FORMAT Number Fields
+
+INFO fields with Number=A:
+
+AC
+AF
+MLEAC
+MLEAF
+
+Number=A means there is one value for each alternate allele.
+
+FORMAT fields with Number=R or Number=G:
+
+AD has Number=R.
+Number=R means there is one value for each allele, including the
+reference allele.
+
+PL has Number=G.
+Number=G means there is one value for each possible genotype.
+
+
+7. Interpretation of chr1:13595
+
+Record:
+
+chr1  13595  .  A  G  45.64  .  ...  GT:AD:DP:GQ:PL  0/1:6,3:9:53:53,0,113
+
+FORMAT:
+GT:AD:DP:GQ:PL
+
+Sample:
+0/1:6,3:9:53:53,0,113
+
+GT = 0/1
+The sample is heterozygous. It has one reference allele (A) and one
+alternate allele (G).
+
+AD = 6,3
+Six reads support the reference allele A and three reads support the
+alternate allele G.
+
+DP = 9
+The total read depth is 9.
+
+GQ = 53
+The genotype quality is 53.
+
+PL = 53,0,113
+These are the normalized Phred-scaled genotype likelihoods.
+
+For a diploid biallelic variant, the PL genotype order is:
+
+0/0 = 53
+0/1 = 0
+1/1 = 113
+
+The PL for 0/1 is 0 because PL values are normalized so that the
+most likely genotype has a value of 0. Therefore, 0/1 is the
+best-supported genotype.
+
+GQ can be obtained from the difference between the best and
+second-best PL values:
+
+GQ = 53 - 0 = 53
+
+
+8. Evaluation of chr1:13508
+
+Record:
+
+chr1  13508  .  T  C  43.32  .  ...  GT:AD:DP:GQ:PL  1/1:0,2:2:6:55,6,0
+
+GT = 1/1
+The called genotype is homozygous alternate (C/C).
+
+AD = 0,2
+Zero reads support the reference allele T and two reads support the
+alternate allele C.
+
+DP = 2
+The total read depth is only 2.
+
+GQ = 6
+The genotype quality is low.
+
+PL = 55,6,0
+
+The genotype likelihood order is:
+
+0/0 = 55
+0/1 = 6
+1/1 = 0
+
+The 1/1 genotype is the most likely genotype because its PL is 0.
+However, the heterozygous genotype 0/1 has a PL of only 6.
+
+GQ = 6 - 0 = 6
+
+Although both observed reads support the alternate allele, the genotype
+call should be considered low-confidence because it is based on only
+two reads (DP=2) and has a low genotype quality (GQ=6). The evidence
+favors the 1/1 genotype, but there is not enough sequencing depth to
+consider the genotype strongly supported.
