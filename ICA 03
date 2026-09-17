@@ -1,0 +1,42 @@
+Indexing Files — Size Comparison and Commands
+| Starting file     | File created           |            File size | Command used                                     |
+| ----------------- | ---------------------- | -------------------: | ------------------------------------------------ |
+| `ref.fa`          | —                      |            **724 B** | Original file                                    |
+| `ref.fa`          | `ref.fa.fai`           |             **36 B** | `samtools faidx ref.fa`                          |
+| `activity.sam`    | —                      |            **1.4 K** | Original file                                    |
+| `activity.sam`    | `toy.bam`              |            **714 B** | `samtools view -b -o toy.bam activity.sam`       |
+| `toy.bam`         | `toy.bam.bai`          |            **176 B** | `samtools index toy.bam`                         |
+| `activity.vcf`    | —                      | **1.5 K originally** | Original file                                    |
+| `activity.vcf`    | `variants.vcf.gzip.gz` |            **667 B** | `gzip -c activity.vcf > variants.vcf.gzip.gz`    |
+| `activity.vcf`    | `variants.vcf.gz`      |            **730 B** | `bgzip -c activity.vcf > variants.vcf.gz`        |
+| `variants.vcf.gz` | `variants.vcf.gz.tbi`  |            **127 B** | `tabix -p vcf variants.vcf.gz`                   |
+| `variants.vcf.gz` | `variants.vcf.gz.csi`  |            **137 B** | `bcftools index -c variants.vcf.gz`              |
+| `activity.vcf`    | `variants.bcf`         |            **917 B** | `bcftools view -Ob -o variants.bcf activity.vcf` |
+| `variants.bcf`    | `variants.bcf.csi`     |            **102 B** | `bcftools index variants.bcf`                    |
+
+ref.fa.fai was created with:
+samtools faidx ref.fa
+
+toy.bam was created from activity.sam with:
+samtools view -b -o toy.bam activity.sam
+
+toy.bam.bai was created with:
+samtools index toy.bam
+
+The plain gzip VCF was created with:
+gzip -c activity.vcf > variants.vcf.gzip.gz
+
+The bgzip VCF was created with:
+bgzip -c activity.vcf > variants.vcf.gz
+
+The Tabix (.tbi) index was created with:
+tabix -p vcf variants.vcf.gz
+
+The CSI index for the compressed VCF was created with:
+bcftools index -c variants.vcf.gz
+
+The BCF file was created with:
+bcftools view -Ob -o variants.bcf activity.vcf
+
+The BCF CSI index was created with:
+bcftools index variants.bcf
