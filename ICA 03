@@ -40,3 +40,119 @@ bcftools view -Ob -o variants.bcf activity.vcf
 
 The BCF CSI index was created with:
 bcftools index variants.bcf
+
+SAM Script
+import re
+
+sam_file = "activity.sam"
+
+flag_names = {
+    1: "PAIRED",
+    2: "PROPER_PAIR",
+    4: "UNMAP",
+    8: "MUNMAP",
+    16: "REVERSE",
+    32: "MREVERSE",
+    64: "READ1",
+    128: "READ2",
+    256: "SECONDARY",
+    512: "QCFAIL",
+    1024: "DUP",
+    2048: "SUPPLEMENTARY"
+}
+
+low_mapq_count = 0
+unmapped_count = 0
+
+with open(sam_file, "r") as file:
+    for line in file:
+
+        # Skip SAM header lines
+        if line.startswith("@"):
+            continue
+
+        fields = line.strip().split("\t")
+
+        read_name = fields[0]
+        flag = int(fields[1])
+        mapq = int(fields[4])
+        pos = int(fields[3])
+        cigar = fields[5]
+        seq = fields[9]
+
+        # Count unmapped reads and mapped reads with MAPQ < 20
+        if flag & 4:
+            unmapped_count += 1
+        elif mapq < 20:
+            low_mapq_count += 1
+
+        # Calculate reference end for mapped reads
+        reference_end = "NA"
+        aligned_bases = "NA"
+        seq_index = 0
+
+        if not flag & 4:
+            reference_bases = 0
+            aligned_bases = ""
+
+            cigar_parts = re.findall(r"(\d+)([MIDNSHP=X])", cigar)
+
+            for length, operation in cigar_parts:
+                length = int(length)
+
+                # Reconstruct aligned bases
+                if operation in ["M", "=", "X"]:
+                    aligned_bases += seq[seq_index:seq_index + length]
+                    seq_index += length
+                elif operation == "I":
+                    seq_index += length
+                elif operation == "S":
+                    seq_index += length
+                elif operation == "D":
+                    aligned_bases += "-" * length
+                elif operation == "H":
+                    pass
+
+                # Count reference-consuming CIGAR operations
+                if operation in ["M", "D", "N", "=", "X"]:
+                    reference_bases += length
+
+            reference_end = pos + reference_bases - 1
+
+        # Find all FLAG bits that are set
+        flags_set = []
+
+        for value, name in flag_names.items():
+            if flag & value:
+                flags_set.append(name)
+
+        # Determine strand
+        if flag & 16:
+            strand = "-"
+        else:
+            strand = "+"
+
+        # Determine R1, R2, or single-end
+        if not flag & 1:
+            read_type = "single-end"
+        elif flag & 64:
+            read_type = "R1"
+        elif flag & 128:
+            read_type = "R2"
+        else:
+            read_type = "paired"
+
+        print(
+            read_name,
+            flag,
+            flags_set,
+            strand,
+            read_type,
+            "Reference end:",
+            reference_end,
+            "Aligned bases:",
+            aligned_bases
+        )
+
+print("Mapped reads with MAPQ < 20:", low_mapq_count)
+print("Unmapped reads:", unmapped_count)
