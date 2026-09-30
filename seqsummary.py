@@ -120,6 +120,32 @@ def parse_vcf(file):
         "transition_transversion_ratio": ts_tv_ratio
     }
 
+def parse_bed(file):
+    interval_count = 0
+    total_bases = 0
+
+    for line in file:
+        line = line.strip()
+
+        if not line or line.startswith("#"):
+            continue
+
+        fields = line.split("\t")
+
+        if len(fields) < 3:
+            continue
+
+        start = int(fields[1])
+        end = int(fields[2])
+
+        interval_count += 1
+        total_bases += end - start
+
+    return {
+        "interval_count": interval_count,
+        "total_bases_covered": total_bases
+    }
+
 
 input_file = sys.argv[1]
 
@@ -153,6 +179,8 @@ elif file_format == "FASTQ":
     summary = parse_fastq(file)
 elif file_format == "VCF":
     summary = parse_vcf(file)
+elif file_format == "BED":
+    summary = parse_bed(file)
 
 print(summary)
 
