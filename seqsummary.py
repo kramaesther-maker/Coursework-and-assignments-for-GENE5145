@@ -1,8 +1,6 @@
 import sys
 import os
 import gzip
-import sys
-import os
 
 
 def parse_fasta(file):
@@ -37,6 +35,46 @@ def parse_fasta(file):
     }
 
 
+def parse_fastq(file):
+    read_count = 0
+    total_length = 0
+    total_quality = 0
+    total_quality_bases = 0
+
+    while True:
+        header = file.readline()
+
+        if not header:
+            break
+
+        sequence = file.readline().strip()
+        plus = file.readline()
+        quality = file.readline().strip()
+
+        read_count += 1
+        total_length += len(sequence)
+
+        for character in quality:
+            total_quality += ord(character) - 33
+            total_quality_bases += 1
+
+    if read_count > 0:
+        mean_read_length = total_length / read_count
+    else:
+        mean_read_length = 0
+
+    if total_quality_bases > 0:
+        mean_base_quality = total_quality / total_quality_bases
+    else:
+        mean_base_quality = 0
+
+    return {
+        "read_count": read_count,
+        "mean_read_length": mean_read_length,
+        "mean_base_quality": mean_base_quality
+    }
+
+
 input_file = sys.argv[1]
 
 file_name = input_file.lower()
@@ -65,6 +103,9 @@ else:
 
 if file_format == "FASTA":
     summary = parse_fasta(file)
-    print(summary)
+elif file_format == "FASTQ":
+    summary = parse_fastq(file)
+
+print(summary)
 
 file.close()
