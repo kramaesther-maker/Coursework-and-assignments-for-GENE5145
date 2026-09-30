@@ -147,6 +147,11 @@ def parse_bed(file):
     }
 
 
+if len(sys.argv) < 2:
+    print("Usage: python seqsummary.py <input_file>")
+    sys.exit(1)
+
+
 input_file = sys.argv[1]
 
 file_name = input_file.lower()
