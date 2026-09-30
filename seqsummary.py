@@ -182,6 +182,9 @@ elif file_format == "VCF":
 elif file_format == "BED":
     summary = parse_bed(file)
 
-print(summary)
+print(f"{'Metric':<30}Value")
+
+for key, value in summary.items():
+    print(f"{key:<30}{value}")
 
 file.close()
