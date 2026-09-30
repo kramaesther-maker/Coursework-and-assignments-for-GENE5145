@@ -68,10 +68,56 @@ def parse_fastq(file):
     else:
         mean_base_quality = 0
 
+
     return {
         "read_count": read_count,
         "mean_read_length": mean_read_length,
         "mean_base_quality": mean_base_quality
+    }
+
+def parse_vcf(file):
+    variant_count = 0
+    snv_count = 0
+    indel_count = 0
+    transitions = 0
+    transversions = 0
+
+    for line in file:
+        if line.startswith("#"):
+            continue
+
+        fields = line.strip().split("\t")
+
+        if len(fields) < 5:
+            continue
+
+        ref = fields[3]
+        alt = fields[4]
+
+        variant_count += 1
+
+        if len(ref) == 1 and len(alt) == 1:
+            snv_count += 1
+
+            change = ref.upper() + alt.upper()
+
+            if change in ["AG", "GA", "CT", "TC"]:
+                transitions += 1
+            else:
+                transversions += 1
+        else:
+            indel_count += 1
+
+    if transversions > 0:
+        ts_tv_ratio = transitions / transversions
+    else:
+        ts_tv_ratio = 0
+
+    return {
+        "variant_count": variant_count,
+        "snv_count": snv_count,
+        "indel_count": indel_count,
+        "transition_transversion_ratio": ts_tv_ratio
     }
 
 
@@ -105,6 +151,8 @@ if file_format == "FASTA":
     summary = parse_fasta(file)
 elif file_format == "FASTQ":
     summary = parse_fastq(file)
+elif file_format == "VCF":
+    summary = parse_vcf(file)
 
 print(summary)
 
