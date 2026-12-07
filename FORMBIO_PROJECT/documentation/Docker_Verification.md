@@ -184,3 +184,75 @@ available for the proposed PacBio Iso-Seq workflow.
 The revised Dockerfile improves reproducibility,
 documentation and dependency management compared
 with the initial implementation.
+
+
+
+## Clean-Clone Reproducibility Verification
+
+### Test Date
+December 6, 2026
+
+### Method
+
+A fresh copy of the GitHub repository was cloned using GitHub
+Desktop and transferred to a separate directory on geneshark
+using WinSCP.
+
+The Docker image was rebuilt without using cached build layers
+to verify that the submitted Dockerfile could independently
+recreate the required software environment.
+
+### Build Command
+
+```bash
+docker build --no-cache -t esther-formbio-isoseq:clean-test ~/FORMBIO_CLEAN_TEST/docker/
+```
+
+### Build Results
+
+- Image tag: esther-formbio-isoseq:clean-test
+- Image ID: 1736fceff1e3
+- Build steps completed: 13/13
+- Build cache: Disabled
+- Build status: Successful
+- All six submitted project files were retrieved successfully.
+
+### Software Verification Results
+
+| Software or Component | Verification Method | Status |
+|---|---|---|
+| CCS | Version command | Passed |
+| Lima | Version command | Passed |
+| Iso-Seq | Version command | Passed |
+| pbmm2 | Version command | Passed |
+| SAMtools | Version command | Passed |
+| SQANTI3 | Help command | Passed |
+| DESeq2 | R library loading | Passed |
+| IsoformSwitchAnalyzeR | R library loading | Passed |
+| ggplot2 | R library loading | Passed |
+| Python 3.11.18 | Version check | Passed |
+| pandas 3.1.2 | Import and version check | Passed |
+| IGV 2.19.9 | Installation and version check | Passed |
+
+### Interpretation
+
+The successful rebuild and software verification demonstrate
+that the submitted Dockerfile can recreate the required
+software environment from a fresh GitHub clone without relying
+on previously cached build layers.
+
+### Limitations
+
+The verification confirms software installation and accessibility,
+rather than end-to-end biological analysis. No PacBio sequencing
+dataset was processed, and the IGV graphical interface was not
+tested.
+
+Although the primary software versions and base image are pinned,
+all transitive dependencies have not been independently locked.
+
+### Conclusion
+
+The clean-clone Docker build and all planned software verification
+tests were completed successfully, providing evidence of software
+environment reproducibility.

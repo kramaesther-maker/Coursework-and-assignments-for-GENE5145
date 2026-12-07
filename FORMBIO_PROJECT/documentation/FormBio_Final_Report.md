@@ -29,6 +29,8 @@ The objectives are to:
 
 ## 2. Question 1: Existing GitHub Repository
 
+
+
 ### Background
 
 The assignment provides the option of submitting
@@ -377,6 +379,62 @@ report are provided in:
 docker/Dockerfile
 
 documentation/Docker_Verification.md
+
+### Clean-Clone Reproducibility Verification
+
+#### Method
+
+On December 6, 2026, a fresh copy of the GitHub repository
+was cloned using GitHub Desktop. All six project files were
+transferred to a separate directory on geneshark using WinSCP.
+
+The Docker image was rebuilt with the --no-cache option to
+prevent reuse of previously cached build layers.
+
+#### Results
+
+| Parameter | Result |
+|---|---|
+| Project files retrieved | 6 of 6 |
+| Docker build steps | 13 of 13 |
+| Image tag | esther-formbio-isoseq:clean-test |
+| Image ID | 1736fceff1e3 |
+| Build cache | Disabled |
+| Build status | Successful |
+| PacBio and alignment tools | Passed |
+| SQANTI3 | Passed |
+| R and Bioconductor packages | Passed |
+| Python 3.11.18 | Confirmed |
+| pandas 3.1.2 | Confirmed |
+| IGV 2.19.9 | Installation confirmed |
+
+#### Interpretation
+
+The successful clean-clone build demonstrates that the submitted
+Dockerfile can recreate the required software environment
+without relying on previously cached build layers.
+
+Separating the software into four Conda environments and
+pinning the primary package versions supported successful
+installation and software verification.
+
+#### Limitations and Future Improvements
+
+The reproducibility test verified software installation and
+accessibility rather than biological analysis performance.
+No PacBio sequencing dataset was processed, and the IGV
+graphical interface was not tested.
+
+Future improvements include locking transitive dependencies,
+testing the workflow with representative PacBio sequencing
+data, and automating the analysis using a workflow management
+system such as Nextflow or Snakemake.
+
+#### Final Reproducibility Assessment
+
+All planned clean-clone software verification tests passed.
+These results provide evidence that the submitted Dockerfile
+can reproduce the proposed software environment.
 
 ## 5. Question 4: Mammoth Relational Database
 

@@ -52,7 +52,8 @@ FORMBIO_PROJECT/
 │   └── Dockerfile
 ├── documentation/
 │   ├── PacBio_IsoSeq_Workflow.md
-│   └── Docker_Verification.md
+│   ├── Docker_Verification.md
+│   └── FormBio_Final_Report.md
 └── database/
     └── Mammoth_Database_Schema.md
 ```
@@ -336,3 +337,42 @@ The version-pinned Docker environment was
 successfully built and verified, providing the
 software foundation for the proposed PacBio
 Iso-Seq analysis.
+
+
+
+## Clean-Clone Reproducibility Test
+
+The GitHub repository was freshly cloned on December 6, 2026.
+The project files were transferred to a separate test directory
+on geneshark using WinSCP.
+
+To reproduce the Docker build from the FORMBIO_PROJECT directory:
+
+```bash
+docker build --no-cache -t esther-formbio-isoseq:clean-test ./docker
+```
+
+### Verification Results
+
+- All six project files retrieved successfully.
+- All 13 Docker build steps completed successfully.
+- Clean-test image ID: 1736fceff1e3.
+- All planned software verification tests passed.
+- Python 3.11.18, pandas 3.1.2 and IGV 2.19.9 confirmed.
+
+The successful rebuild demonstrates that the submitted Dockerfile
+can recreate the required software environment without relying
+on cached build layers.
+
+Detailed verification results are available in
+[Docker Verification](documentation/Docker_Verification.md).
+
+The complete project report is available in
+[FormBio Final Report](documentation/FormBio_Final_Report.md).
+
+### Reproducibility Limitations
+
+No PacBio sequencing dataset was processed. The tests confirm
+software installation and accessibility, not end-to-end
+biological analysis. The IGV graphical interface was not tested,
+and transitive software dependencies are not fully locked.
