@@ -1,0 +1,11 @@
+Figure 1. Manhattan and quantile–quantile (QQ) plots of ischemic heart disease GWAS summary statistics from Pan-UK Biobank (phenocode 411, both sexes, European ancestry).
+
+Of the 28,987,534 input variants, 21,034,064 high-confidence autosomal variants with valid genomic positions and association p-values were retained for analysis.
+
+Panel A: The Manhattan plot displays genomic positions across chromosomes 1–22 against −log₁₀(p). Alternating chromosome colors distinguish individual chromosomes. The horizontal dashed line represents the genome-wide significance threshold (p = 5 × 10⁻⁸). A total of 2,831 variants reached genome-wide significance, with prominent association signals on chromosomes 6 and 9.
+
+Panel B: The QQ plot compares observed −log₁₀(p) values with expected values under the null distribution. The observed values approximately follow the reference line at lower quantiles but show substantial upward deviation in the upper tail. The genomic inflation factor (λGC = 1.121) indicates modest inflation of the median test statistic. The observed deviation may reflect genuine genetic associations and polygenic effects, although population structure and other sources of confounding cannot be excluded.
+
+The figure uses a colorblind-safe Okabe–Ito palette and is exported as a PDF at 180 × 90 mm, with main font sizes of 6–8 pt. A simulated deuteranopia version is provided to demonstrate visual accessibility.
+
+Data source: https://pan.ukbb.broadinstitute.org/phenotypes
